@@ -19,8 +19,8 @@ jobs:
           # Create Godot config directory
           mkdir -p ~/.config/godot
           
-          # Create editor_settings-4.3.tres with correct Godot 4.x keys
-          cat <<EOF > ~/.config/godot/editor_settings-4.3.tres
+          # Create editor_settings with both possible names for Godot 4
+          cat <<EOT > ~/.config/godot/editor_settings-4.tres
 [gd_resource type="EditorSettings" format=3]
 
 [resource]
@@ -29,15 +29,11 @@ export/android/jdk_path = "$JAVA_HOME"
 export/android/debug_keystore = "$GITHUB_WORKSPACE/debug.keystore"
 export/android/debug_keystore_user = "androiddebugkey"
 export/android/debug_keystore_pass = "android"
-EOF
-          # Debug: show the created settings file (optional, but helpful)
-          cat ~/.config/godot/editor_settings-4.3.tres
+EOT
+          cp ~/.config/godot/editor_settings-4.tres ~/.config/godot/editor_settings-4.3.tres
           
-          # Debug: Check Android SDK content
-          echo "Installed Build Tools:"
-          ls /usr/local/lib/android/sdk/build-tools || true
-          echo "Installed Platforms:"
-          ls /usr/local/lib/android/sdk/platforms || true
+          # Use absolute path for keystore in export_presets.cfg to be safe
+          sed -i "s|keystore/debug=\"res://debug.keystore\"|keystore/debug=\"$GITHUB_WORKSPACE/debug.keystore\"|g" export_presets.cfg
 
           # Import project to generate necessary files
           godot --headless --import --quit || true
@@ -47,8 +43,3 @@ EOF
         with:
           name: tarkov-mobile-apk
           path: build/tarkov-mobile.apk
-@egy25506-glitch ➜ /workspaces/tarkov-mobile (main) $ ls -d /usr/local/lib/android/sdk/platforms/*
-ls: cannot access '/usr/local/lib/android/sdk/platforms/*': No such file or directory
-@egy25506-glitch ➜ /workspaces/tarkov-mobile (main) $ ls ~/.config/godot/editor_settings-4.3.tres
-ls: cannot access '/home/codespace/.config/godot/editor_settings-4.3.tres': No such file or directory
-@egy25506-glitch ➜ /workspaces/tarkov-mobile (main) $ 
