@@ -18,10 +18,23 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Setup Godot Config and Templates
+        run: |
+          mkdir -p /github/home/.local/share/godot
+          cp -r /root/.local/share/godot/export_templates /github/home/.local/share/godot/
+          mkdir -p /github/home/.config/godot
+          echo '[gd_resource type="EditorSettings" format=3]' > /github/home/.config/godot/editor_settings-4.3.tres
+          echo >> /github/home/.config/godot/editor_settings-4.3.tres
+          echo '[resource]' >> /github/home/.config/godot/editor_settings-4.3.tres
+          echo 'export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"' >> /github/home/.config/godot/editor_settings-4.3.tres
+          echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> /github/home/.config/godot/editor_settings-4.3.tres
+          echo "export/android/debug_keystore = \"$GITHUB_WORKSPACE/debug.keystore\"" >> /github/home/.config/godot/editor_settings-4.3.tres
+          echo 'export/android/debug_keystore_user = "androiddebugkey"' >> /github/home/.config/godot/editor_settings-4.3.tres
+          echo 'export/android/debug_keystore_pass = "android"' >> /github/home/.config/godot/editor_settings-4.3.tres
+
       - name: Generate Debug Keystore
         run: |
-          mkdir -p ~/.android
-          keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Export APK
         run: |
