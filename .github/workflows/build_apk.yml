@@ -23,7 +23,7 @@ jobs:
           # Use printf (no leading whitespace in lines) so Godot can parse the .tres
           SETTINGS_FILE=~/.config/godot/editor_settings-4.tres
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$SETTINGS_FILE"
-          printf '\nexport/android/android_sdk_path = "/usr/local/lib/android/sdk"\nexport/android/jdk_path = "%s"\nexport/android/debug_keystore = "%s/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$JAVA_HOME" "$GITHUB_WORKSPACE" >> "$SETTINGS_FILE"
+          printf '\nexport/android/android_sdk_path = "/usr/local/lib/android/sdk"\nexport/android/jdk_path = "%s"\nexport/android/debug_keystore = "%s/debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$(ls -d /usr/lib/jvm/*17* | head -n 1)" "$GITHUB_WORKSPACE" >> "$SETTINGS_FILE"
           cp "$SETTINGS_FILE" ~/.config/godot/editor_settings-4.3.tres
           
           # Use absolute path for keystore in export_presets.cfg to be safe
