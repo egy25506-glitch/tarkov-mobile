@@ -8,25 +8,19 @@ jobs:
       - uses: chickensoft-games/setup-godot@v1
         with:
           version: 4.3.0
-          include-templates: true
           use-dotnet: false
-      - name: Generate keystore and config
-        run: |
-          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          mkdir -p ~/.config/godot build
-          echo '[gd_resource type="EditorSettings" format=3]' > ~/.config/godot/editor_settings-4.3.tres
-          echo '' >> ~/.config/godot/editor_settings-4.3.tres
-          echo '[resource]' >> ~/.config/godot/editor_settings-4.3.tres
-          echo '' >> ~/.config/godot/editor_settings-4.3.tres
-          echo 'export/android/android_sdk_path = "/usr/local/lib/android/sdk"' >> ~/.config/godot/editor_settings-4.3.tres
-          echo "export/android/java_sdk_path = \"$JAVA_HOME\"" >> ~/.config/godot/editor_settings-4.3.tres
-          echo 'export/android/debug_keystore = "'"$GITHUB_WORKSPACE"'/debug.keystore"' >> ~/.config/godot/editor_settings-4.3.tres
-          echo 'export/android/debug_keystore_user = "androiddebugkey"' >> ~/.config/godot/editor_settings-4.3.tres
-          echo 'export/android/debug_keystore_pass = "android"' >> ~/.config/godot/editor_settings-4.3.tres
-          cat ~/.config/godot/editor_settings-4.3.tres
+          include-templates: true
+      - name: Generate keystore
+        run: keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
       - name: Export APK
-        run: godot --verbose --headless --export-debug "Android" build/tarkov-mobile.apk
+        uses: firebelley/godot-export@v5.2.0
+        with:
+          godot_executable_download_url: ""
+          godot_export_templates_download_url: ""
+          relative_project_path: .
+          archive_output: false
+          base_version: 1.0.0
       - uses: actions/upload-artifact@v4
         with:
           name: tarkov-mobile-apk
-          path: build/tarkov-mobile.apk
+          path: build/
