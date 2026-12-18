@@ -29,13 +29,28 @@ jobs:
           # Use absolute path for keystore in export_presets.cfg to be safe
           sed -i "s|keystore/debug=\"debug.keystore\"|keystore/debug=\"$GITHUB_WORKSPACE/debug.keystore\"|g" export_presets.cfg
 
-          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34"
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34"
+
+          # Godot 4.3 export_presets references build-tools;34.0.0 but sdkmanager
+          # may only install the latest build-tools. Symlink the newest available
+          # build-tools to 34.0.0 so Godot can find it.
+          LATEST_BT=$(ls -1 /usr/local/lib/android/sdk/build-tools | sort -V | tail -n 1)
+          if [ -n "$LATEST_BT" ] && [ ! -e "/usr/local/lib/android/sdk/build-tools/34.0.0" ]; then
+            ln -s "/usr/local/lib/android/sdk/build-tools/$LATEST_BT" "/usr/local/lib/android/sdk/build-tools/34.0.0"
+          fi
 
           # Import project to generate necessary files
           godot --headless --import --quit || true
       - name: Show export config
-        run: cat export_presets.cfg && cat project.godot
+        run: |
+          cat export_presets.cfg && cat project.godot
+          echo "=== Export templates ==="
+          ls -la /home/runner/.local/share/godot/export_templates/4.3.stable/ || true
+          echo "=== Android SDK build-tools ==="
+          ls -la /usr/local/lib/android/sdk/build-tools/ || true
+          echo "=== Godot editor settings ==="
+          cat ~/.config/godot/editor_settings-4.3.tres || true
       - name: Export APK
         run: godot --headless --export-debug "Android" build/tarkov-mobile.apk
       - uses: actions/upload-artifact@v4
