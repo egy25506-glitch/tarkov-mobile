@@ -38,6 +38,13 @@ jobs:
         run: |
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Alias Android Build Tools 34.0.0
+        run: |
+          BUILD_TOOLS_DIR=$(find / -type d -name "build-tools" 2>/dev/null | head -n 1)
+          if [ -n "$BUILD_TOOLS_DIR" ] && [ -d "$BUILD_TOOLS_DIR/33.0.2" ]; then
+            ln -sfn "$BUILD_TOOLS_DIR/33.0.2" "$BUILD_TOOLS_DIR/34.0.0"
+          fi
+
       - name: Export APK
         run: |
           mkdir -p build
