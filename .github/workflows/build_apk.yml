@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build APK
 
 on:
   push:
@@ -12,64 +12,23 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    container: barichello/godot-ci:4.3
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Java JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Generate Android Debug Keystore
+      - name: Generate Debug Keystore
         run: |
           mkdir -p ~/.android
           keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
-      - name: Download and Install Godot 4.3 Engine & Export Templates
+      - name: Export APK
         run: |
-          GODOT_VERSION="4.3"
-          GODOT_RELEASE="4.3-stable"
-          
-          # Download Godot Engine
-          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_linux.x86_64.zip -O godot.zip
-          unzip -q godot.zip
-          mv Godot_v${GODOT_RELEASE}_linux.x86_64 godot
-          chmod +x godot
-          sudo mv godot /usr/local/bin/godot
-          rm godot.zip
+          godot --headless --export-debug "Android" app-debug.apk
 
-          # Download Export Templates
-          wget -q https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_RELEASE}_export_templates.tpz -O templates.tpz
-          unzip -q templates.tpz
-          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
-          mv templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable/
-          rm templates.tpz
-          rm -rf templates
-
-      - name: Configure Godot Editor Settings
-        run: |
-          mkdir -p ~/.config/godot
-          cat << EOF > ~/.config/godot/editor_settings-4.godot
-          [global]
-          export/android/android_sdk_path = "${ANDROID_HOME}"
-          export/android/debug_keystore = "${HOME}/.android/debug.keystore"
-          export/android/debug_user = "androiddebugkey"
-          export/android/debug_password = "android"
-          EOF
-
-      - name: Build Android APK
-        run: |
-          mkdir -p build
-          godot --headless --export-debug "Android" build/tarkov-mobile.apk
-
-      - name: Upload APK Artifact
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tarkov-mobile-apk
-          path: build/tarkov-mobile.apk
+          name: app-debug
+          path: app-debug.apk
+
