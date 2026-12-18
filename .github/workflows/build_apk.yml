@@ -13,21 +13,42 @@ jobs:
       - name: Import project and configure Android SDK
         run: |
           mkdir -p build
+          # Generate debug keystore
           keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          
+          # Create Godot config directory
+          mkdir -p ~/.config/godot
+          
+          # Create editor_settings-4.3.tres with correct Godot 4.x keys
+          cat <<EOF > ~/.config/godot/editor_settings-4.3.tres
+[gd_resource type="EditorSettings" format=3]
+
+[resource]
+export/android/android_sdk_path = "/usr/local/lib/android/sdk"
+export/android/jdk_path = "$JAVA_HOME"
+export/android/debug_keystore = "$GITHUB_WORKSPACE/debug.keystore"
+export/android/debug_keystore_user = "androiddebugkey"
+export/android/debug_keystore_pass = "android"
+EOF
+          # Debug: show the created settings file (optional, but helpful)
+          cat ~/.config/godot/editor_settings-4.3.tres
+          
+          # Debug: Check Android SDK content
+          echo "Installed Build Tools:"
+          ls /usr/local/lib/android/sdk/build-tools || true
+          echo "Installed Platforms:"
+          ls /usr/local/lib/android/sdk/platforms || true
+
+          # Import project to generate necessary files
           godot --headless --import --quit || true
-          SETTINGS_FILE=$(find ~/.config/godot -name "editor_settings-*.tres" | head -n 1)
-          echo "Found settings file: $SETTINGS_FILE"
-          cat <<EOF >> "$SETTINGS_FILE"
-          export/android/android_sdk_path = "/usr/local/lib/android/sdk"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$GITHUB_WORKSPACE/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          EOF
-          cat "$SETTINGS_FILE"
       - name: Export APK
         run: godot --headless --export-debug "Android" build/tarkov-mobile.apk
       - uses: actions/upload-artifact@v4
         with:
           name: tarkov-mobile-apk
           path: build/tarkov-mobile.apk
+@egy25506-glitch ➜ /workspaces/tarkov-mobile (main) $ ls -d /usr/local/lib/android/sdk/platforms/*
+ls: cannot access '/usr/local/lib/android/sdk/platforms/*': No such file or directory
+@egy25506-glitch ➜ /workspaces/tarkov-mobile (main) $ ls ~/.config/godot/editor_settings-4.3.tres
+ls: cannot access '/home/codespace/.config/godot/editor_settings-4.3.tres': No such file or directory
+@egy25506-glitch ➜ /workspaces/tarkov-mobile (main) $ 
